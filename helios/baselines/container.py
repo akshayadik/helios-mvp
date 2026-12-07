@@ -40,15 +40,16 @@ __all__ = [
 ]
 
 ADAPTER_DIR = Path(__file__).resolve().parents[2] / "baselines" / "rcaeval" / "adapters"
-# Pinned images (baselines/rcaeval/README.md; built 2026-10-24, S0.11).
+# Pinned images (baselines/rcaeval/README.md; built 2026-10-24, S0.11; rebuilt
+# and re-pinned 2026-12-07 after removal, deviation entry 115).
 IMAGES: dict[str, tuple[str, str]] = {
     "default": (
         "helios-baselines-default:2fca61b",
-        "sha256:bd05e0dcf6d6bb51bf79815ad5e0ca65676f4630800a2be3d7a824366207663b",
+        "sha256:c177ebd908e230d69b479c773f98a7c0a4fa7bd6dcdbd440aa8dc86567b7a2fd",
     ),
     "rcd": (
         "helios-baselines-rcd:2fca61b",
-        "sha256:54c3079b5b48502fd08ddb7261e3b1510f6d287f093a5d3d53fb51ba3c37b3e2",
+        "sha256:03107a3a2f90c801de294f6d5ed8f379b2a45dcc7fe97fb1a63a7ec1a305678d",
     ),
 }
 LIMIT_S = 1800  # Ch3's incident window; also the TTCD censoring point

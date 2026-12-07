@@ -1,6 +1,6 @@
 # L6 larger-model subset and L7 judge models · design
 
-**Date:** 2026-11-27 · **Status:** draft for owner approval · **Decisions:** L6 and L7 (lead-time register `docs/tracking/s0_11_lead_time_register.md`; owner "go L6 L7", 27 Nov; L6 model `llama3.1:70b`, owner choice) · **Streams:** E6 (S2-M11-EVAL04) and E5 (S2-M11-RES02)
+**Date:** 2026-11-27 (build numbers updated 2026-12-07, entry 115: the L6 build is `build-freeze-7`) · **Status:** owner-approved · **Decisions:** L6 and L7 (lead-time register `docs/tracking/s0_11_lead_time_register.md`; owner "go L6 L7", 27 Nov; L6 model `llama3.1:70b`, owner choice) · **Streams:** E6 (S2-M11-EVAL04) and E5 (S2-M11-RES02)
 
 ## 1. What is decided
 
@@ -27,12 +27,12 @@ The frozen build pins the model: `helios/pipelines/l_pipe/lpipe_config.py` sets 
 **M-b · Proof that the default is unchanged.** With the option absent, the new build reproduces the build-freeze-5 rehearsal stores on build data: the same rankings, states, narratives and cache keys. A test pins this.
 
 **M-c · Freeze.**
-- The change touches frozen paths, so it gets its own deviation entry, a new freeze record and tag `build-freeze-6`, and an entry recording the tag (the entry 110–111 pattern).
-- E2, E3 and the 10% reruns keep running on build-freeze-5 from `e_pool_bf5`. They are finished before `../helios-e` moves to build-freeze-6, so every confirmatory run and its replication share one build.
+- The change touches frozen paths, so it gets its own deviation entry, a new freeze record and tag `build-freeze-7`, and an entry recording the tag (the entry 110–111 pattern).
+- E2, E3 and the 10% reruns keep running on build-freeze-6 from `e_pool_bf6` (entry 115; `e_pool_bf5` superseded). They are finished before `../helios-e` moves to build-freeze-7, so every confirmatory run and its replication share one build.
 
 **M-d · Subset.**
 - The E6 rerun cases: every 10th case of the pool `case_order`, 24 cases. They are run with the five confirmatory variants that consult the model: HELIOS-Full, LLM-only, noConsensus, noRouter and noStructural. noLLM, D and G do not use it.
-- That makes 120 runs, in one new campaign planned under build-freeze-6 with `--sensitivity-model l6`, phase `rerun` and the response cache bypassed.
+- That makes 120 runs, in one new campaign planned under build-freeze-7 with `--sensitivity-model l6`, phase `rerun` and the response cache bypassed.
 - Seeds come from the same register (Protocol A: temperature zero, top-k one, the frozen seed).
 
 **M-e · Reading.**
@@ -87,12 +87,12 @@ The frozen build pins the model: `helios/pipelines/l_pipe/lpipe_config.py` sets 
 |---|---|---|
 | Next (L6) | M-a to M-f: the 70B sensitivity subset and the sensitivity-model setting. The change touches frozen paths, so a new freeze record follows | Before the code change |
 | Next + 1 (L7) | J-a to J-g; the judge prompt SHA is added when the prompt is frozen, by a further entry if the first one cannot name it | Before the judge reads any pool claim |
-| Later | Tag `build-freeze-6` recorded (entry 111 pattern) | After the freeze PR merges |
+| Later | Tag `build-freeze-7` recorded (entry 111 pattern) | After the freeze PR merges |
 
 ## 5. Order of work
 
 1. Owner approves this note, then the L6 and L7 entry texts ("approve N" each).
 2. Time the 70B (M-f) and the judge (J-g) on build data only, with the machine free.
-3. Build M-a and M-b on `main`, plus the freeze record, then tag `build-freeze-6` with the owner's OK. This happens after the 10% reruns, or on `main` in parallel, without moving `../helios-e` until then.
+3. Build M-a and M-b on `main`, plus the freeze record, then tag `build-freeze-7` with the owner's OK. This happens after the 10% reruns, or on `main` in parallel, without moving `../helios-e` until then.
 4. Run the L6 campaign on the owner's go.
 5. Build the judge tool (J-f) and freeze its prompt (J-c). Run it after E5 adjudication.
