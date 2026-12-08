@@ -38,6 +38,7 @@
 | CR-21 | DOC | P1 | S5.4 design | Wrong claim that `raw/checksums_build.json` is tracked | None | DONE (corrected in `s5_4_replication.md` §1 and §7) |
 | CR-22 | DOC | P1 | Provisioning | Part manifests must be regenerated in a fresh clone | None | DONE (provisioning step in `s5_4_replication.md` §7) |
 | CR-23 | BUG | P2 | Baselines (Multi-source RCD) | Ranked list varies between runs with identical input, seed and image | Baseline change if fixed | WONT_FIX before freeze (owner accepted 2026-11-18, S5.4 §7); reported per entry 96 (`eef31c8`) |
+| CR-24 | BUG | P3 | Baselines (executor, Docker bind mounts) | Each baseline run leaks about 119 MB of host disk until Docker Desktop restarts | None (operational); fix is a frozen-path change | DEFERRED (Stage B; phase E uses the restart workaround, owner 2026-12-08) |
 | CR-00 | BUG | — | Campaign `cells` | Trigger-time runs keyed under the binding-time name | None | DONE (`54becfb`) |
 
 ## Items
@@ -235,6 +236,15 @@
 - **Reporting (2026-11-18).** Entry 96: the analysis reports each system's determinism reruns, and Multi-source RCD's beside B-H5 and, when it is the best baseline, B-H8 (`eef31c8`). The RCAEval build part 1 campaign has no baseline reruns (its S5.1 baseline reruns ran under export v1, entry 91), so those figures show no pairs there; OTel v3 shows 6 RCD pairs, all identical.
 - **Revisit:** after the freeze, as a baseline fix for exploratory reruns only; done when a rerun of the six runs matches itself.
 
+### CR-24 · Baseline runs leak host disk through Docker's file sharing
+
+- **Kind / priority:** BUG, P3. **Raised:** 2026-12-08, phase E, E2 in `e_pool_bf6`.
+- **Evidence.** For each run, `BaselineExecutor` exports the case inputs to a temporary folder (`tempfile.mkdtemp(prefix="baseline-")`), bind-mounts it into the container with `-v`, and removes it afterwards (`shutil.rmtree`). Docker Desktop's VM process (`com.apple.Virtualization.VirtualMachine`, VirtioFS sharing) keeps every removed file open, so macOS never reclaims the space. After 800 E2 runs, `lsof +L1` on that process listed 8,799 deleted files from `baseline-` folders, 94.9 GB in total (about 119 MB per run). The space is invisible to `du`, `docker system df` and the size of `Docker.raw`, and free disk stays flat while no baseline runs. Restarting Docker Desktop returned 97 GB and the count fell to zero; both pinned image IDs were unchanged. This is the most likely cause of the E2 disk-full stop of entry 114, whose cause that entry left open.
+- **Effect on results.** None. Run inputs, images, containers and outputs are unchanged; the leak only uses disk outside the runs.
+- **Workaround in phase E (owner, 2026-12-08).** Before each baseline phase or resume, check that free disk exceeds about 120 MB per remaining baseline run plus the 30 GB watchdog floor; if not, pause the runner and restart Docker Desktop (Tessera stopped). The disk watchdog of entry 114 stays on. One restart covered the rest of E2.
+- **Proposed fix (Stage B).** Remove the per-run create-and-delete cycle: either reuse one fixed input folder and overwrite its files in place, or pass the inputs without a bind mount (`docker cp`, or a tar stream on standard input). `helios/baselines/executor.py` is a frozen path of build-freeze-6, so the fix waits until phase E is complete. Separately, after E2, test whether Docker Desktop's gRPC FUSE file sharing leaks the same way (a bind-mount test with `lsof +L1`); the setting is not changed during phase E.
+- **Revisit:** after phase E; done when a campaign of baseline runs leaves no deleted files open in Docker's VM process.
+
 ### CR-00 · `cells` keyed trigger-time runs under the binding-time name (closed)
 
 - **Kind:** BUG. **Status:** DONE in `54becfb` (`spec_system_name`, `tests/test_campaign_cells.py`). The 18 `c80ff7d1` ledger entries stay as recorded and are reported as mis-attributed in the S5.4 report.
@@ -246,3 +256,4 @@
 3. CR-03 and CR-09, before the freeze.
 4. CR-04 through CR-08, CR-10 and CR-11 if time allows; otherwise the addendum notes only.
 5. CR-12 to CR-20 go to Stage B or after the freeze.
+6. CR-24 goes to Stage B; during phase E the Docker restart workaround applies.
